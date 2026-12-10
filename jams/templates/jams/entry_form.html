@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Change{% else %}Hand in{% endif %} · {{ jam.title }}{% endblock %}
+{% block content %}
+<h1 class="pxl-font text-xl">{% if entry %}Change your game{% else %}Hand in a game{% endif %} for {{ jam.title }}</h1>
+<p>Theme: <strong class="text-(--pxl-accent)">{{ jam.theme }}</strong>. Entries close in {{ jam.submissions_close_at|timeuntil }}; until then you can change everything.</p>
+<form method="post" class="pxl-panel flex max-w-2xl flex-col gap-5" novalidate>
+  {% csrf_token %}
+  {% include "jams/_form.html" %}
+  <button class="pxl-btn pxl-face-accent self-start">{% if entry %}Save changes{% else %}Hand it in{% endif %}</button>
+</form>
+{% endblock %}

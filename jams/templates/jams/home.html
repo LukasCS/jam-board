@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="pxl-font text-xl">Game jams</h1>
+<p class="max-w-3xl text-lg">Make a small game in a few days, on a theme nobody knew before. Then play what the others made, rate it, and see a ranking that is fair to games with few ratings.</p>
+{% for title, jams in groups %}
+<section aria-labelledby="group-{{ forloop.counter }}" class="flex flex-col gap-4">
+  <h2 id="group-{{ forloop.counter }}" class="pxl-font text-(--pxl-accent)">{{ title }}</h2>
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for jam in jams %}{% with phase=jam.phase %}
+    <article class="pxl-card flex flex-col gap-3">
+      <h3 class="flex flex-wrap items-center justify-between gap-2"><a class="pxl-link" href="{{ jam.get_absolute_url }}">{{ jam.title }}</a> {% include "jams/_phase.html" %}</h3>
+      <p class="font-sans text-base">Theme: <strong>{{ jam.theme_for_the_public }}</strong></p>
+      <p class="font-sans text-sm text-(--pxl-dim)">
+        {% with next=jam.next_change %}{% if next.0 %}{{ next.0 }} in {{ next.1|timeuntil }}{% else %}Closed {{ jam.voting_closes_at|date:"j M Y" }}{% endif %}{% endwith %}
+        · {{ jam.entry_count }} game{{ jam.entry_count|pluralize }}</p>
+    </article>
+    {% endwith %}{% endfor %}
+  </div>
+</section>
+{% empty %}
+<p class="pxl-panel font-sans text-base">No jams yet. An organiser adds the first one in the admin.</p>
+{% endfor %}
+{% endblock %}

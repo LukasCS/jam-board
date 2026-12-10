@@ -1,0 +1,20 @@
+@import "tailwindcss" source(none);
+@plugin "tailwind-pixel-ui";
+@source "../jams/templates";
+@source "../jams/templatetags";
+@source "../jams/forms.py";
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* The sign-in and sign-up forms come from Django with plain inputs: they get the look of the others. */
+@layer components {
+  form input:where([type="text"], [type="password"], [type="email"], [type="url"]):not([class]) {
+    @apply pxl-input w-full;
+  }
+  .errorlist { @apply font-sans text-sm text-(--pxl-bad); }
+  form ul:not([class]) { @apply ml-5 list-disc; }
+}

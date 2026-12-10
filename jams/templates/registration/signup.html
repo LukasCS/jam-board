@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Join · Jam Board{% endblock %}
+{% block content %}
+<h1 class="pxl-font text-xl">Join Jam Board</h1>
+<form method="post" class="pxl-panel flex max-w-xl flex-col gap-5">
+  {% csrf_token %}
+  
+  {% include "jams/_form.html" %}
+  <button class="pxl-btn pxl-face-accent self-start">Create my account</button>
+</form>
+
+{% endblock %}

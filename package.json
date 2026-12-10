@@ -1,0 +1,14 @@
+{
+  "name": "jam-board-styles",
+  "private": true,
+  "description": "Builds the stylesheet of Jam Board with Tailwind CSS and the Pixel UI plugin.",
+  "scripts": {
+    "css": "tailwindcss -i web/jam.css -o jams/static/jams/jam.css --minify"
+  },
+  "devDependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwind-pixel-ui": "github:LukasCS/pixel-ui",
+    "tailwindcss": "^4.3.5"
+  }
+}

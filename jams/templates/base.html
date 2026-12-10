@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="pxl-theme-dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Jam Board{% endblock %}</title>
+<meta name="description" content="Jam Board runs game jams: hand in a game, rate the others, see a fair ranking.">
+<link rel="icon" href="{% static 'jams/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'jams/jam.css' %}">
+</head>
+<body class="min-h-screen font-sans">
+<a href="#main" class="pxl-btn absolute top-2 left-4 z-10 -translate-y-24 focus:translate-y-0">Skip to the content</a>
+<header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-6">
+  <a href="{% url 'home' %}" class="pxl-title no-underline">Jam Board</a>
+  {% if not frozen %}
+  <nav aria-label="Account" class="flex flex-wrap items-center gap-3">
+    {% if user.is_authenticated %}
+      <a class="pxl-btn" href="{% url 'me' %}">My games</a>
+      {% if user.is_staff %}<a class="pxl-btn" href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="pxl-btn">Sign out {{ user.username }}</button></form>
+    {% else %}
+      <a class="pxl-btn" href="{% url 'login' %}">Sign in</a>
+      <a class="pxl-btn pxl-face-accent" href="{% url 'signup' %}">Join</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</header>
+{% if frozen %}
+<p class="pxl-toast mx-auto mt-6 max-w-6xl font-sans text-base" role="note">This is a read-only snapshot of the demo data, written by <code>manage.py freeze</code>.
+  Signing in, handing in games and rating need the real site: <a class="underline" href="https://github.com/LukasCS/jam-board#run-it">run it yourself</a>.</p>
+{% endif %}
+{% if messages %}
+<ul class="mx-auto mt-6 flex max-w-6xl flex-col gap-2 px-4" aria-live="polite">
+  {% for message in messages %}<li class="pxl-toast font-sans text-base {% if message.tags == 'error' %}pxl-accent-rose-400{% endif %}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+<main id="main" class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
+{% block content %}{% endblock %}
+</main>
+<footer class="mx-auto max-w-6xl px-4 pb-10 text-sm text-(--pxl-dim)">Jam Board. Built with Django and <a class="underline" href="https://lukascs.github.io/pixel-ui/">Pixel UI</a>.</footer>
+</body>
+</html>

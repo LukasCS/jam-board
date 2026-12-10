@@ -1,0 +1,51 @@
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - name: All tests, the browser run included (it uses the runner's Chrome)
+        run: python manage.py test
+      - name: Demo data and the read-only snapshot
+        run: |
+          export JAM_SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(50))")
+          python manage.py check --deploy --fail-level ERROR
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+          python manage.py freeze --prefix jam-board
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          include-hidden-files: true
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

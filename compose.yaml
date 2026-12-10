@@ -1,0 +1,15 @@
+# docker compose up --build        then http://127.0.0.1:8038
+# Demo data:  docker compose exec web python manage.py seed_demo
+# Organiser:  docker compose exec web python manage.py createsuperuser
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8038:8000"
+    environment:
+      JAM_SECRET_KEY: ${JAM_SECRET_KEY:?Set JAM_SECRET_KEY to a long random text, for example in a file named .env}
+      JAM_HOSTS: 127.0.0.1,localhost
+    volumes:
+      - jam-data:/data
+volumes:
+  jam-data:

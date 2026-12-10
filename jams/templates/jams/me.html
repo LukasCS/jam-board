@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My games · Jam Board{% endblock %}
+{% block content %}
+<h1 class="pxl-font text-xl">{{ user.username }}</h1>
+{% if voting %}
+<section aria-labelledby="to-rate" class="flex flex-col gap-3">
+  <h2 id="to-rate" class="pxl-font text-(--pxl-accent)">Games waiting for your rating</h2>
+  {% for item in voting %}
+  <div class="pxl-panel flex max-w-2xl flex-col gap-2">
+    <a class="pxl-link self-start" href="{{ item.jam.get_absolute_url }}">{{ item.jam.title }}</a>
+    <div class="pxl-bar" style="--pxl-val: {{ item.percent }}" role="progressbar" aria-label="Games rated in {{ item.jam.title }}" aria-valuenow="{{ item.rated }}" aria-valuemin="0" aria-valuemax="{{ item.of }}"></div>
+    <p class="font-sans text-sm">You rated {{ item.rated }} of {{ item.of }}.</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+<section aria-labelledby="mine" class="flex flex-col gap-3">
+  <h2 id="mine" class="pxl-font text-(--pxl-accent)">Games you made</h2>
+  <ul class="pxl-menu max-w-2xl">
+    {% for entry in entries %}<li><a href="{{ entry.get_absolute_url }}">{{ entry.title }}</a> <span class="ml-3 font-sans text-sm text-(--pxl-dim)">{{ entry.jam.title }}</span></li>
+    {% empty %}<li>None yet.</li>{% endfor %}
+  </ul>
+</section>
+<p><a class="pxl-link" href="{% url 'password_change' %}">Change password</a></p>
+{% endblock %}

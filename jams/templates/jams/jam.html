@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load jam %}
+{% block title %}{{ jam.title }} · Jam Board{% endblock %}
+{% block content %}
+<section class="flex flex-col gap-4">
+  <h1 class="pxl-font flex flex-wrap items-center gap-3 text-xl">{{ jam.title }} {% include "jams/_phase.html" %}</h1>
+  <p class="text-lg">Theme: <strong class="text-(--pxl-accent)">{{ jam.theme_for_the_public }}</strong></p>
+  <div class="max-w-3xl">{{ jam.description|linebreaks }}</div>
+  <ol class="pxl-panel grid gap-3 font-sans text-base sm:grid-cols-3" aria-label="Timetable">
+    <li {% if phase == "running" %}aria-current="step" class="text-(--pxl-accent)"{% endif %}><span class="pxl-font block">1 Make</span> from {{ jam.starts_at|date:"j M, H:i" }} UTC</li>
+    <li {% if phase == "voting" %}aria-current="step" class="text-(--pxl-accent)"{% endif %}><span class="pxl-font block">2 Rate</span> from {{ jam.submissions_close_at|date:"j M, H:i" }} UTC</li>
+    <li {% if phase == "finished" %}aria-current="step" class="text-(--pxl-accent)"{% endif %}><span class="pxl-font block">3 Results</span> from {{ jam.voting_closes_at|date:"j M, H:i" }} UTC</li>
+  </ol>
+  <p class="text-sm text-(--pxl-dim)">Rated on: {% for criterion in criteria %}{{ criterion.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% if not frozen and phase == "running" %}
+  <p>{% if my_entry %}<a class="pxl-btn" href="{% url 'entry-edit' jam.slug %}">Change my game</a>
+     {% elif user.is_authenticated %}<a class="pxl-btn pxl-face-accent" href="{% url 'entry-edit' jam.slug %}">Hand in a game</a>
+     {% else %}<a class="pxl-btn pxl-face-accent" href="{% url 'login' %}?next={% url 'entry-edit' jam.slug %}">Sign in to hand in a game</a>{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if phase == "upcoming" %}
+<p class="pxl-dialog max-w-2xl" data-name="Organiser">The theme is told when the jam starts, in {{ jam.starts_at|timeuntil }}. Until then: sleep.</p>
+
+{% elif phase == "finished" %}
+<section aria-labelledby="results" class="flex flex-col gap-4">
+  <h2 id="results" class="pxl-font text-(--pxl-accent)">Results</h2>
+  <div class="pxl-panel overflow-x-auto" tabindex="0" role="region" aria-labelledby="results">
+  <table class="pxl-score w-full">
+    <thead><tr><th scope="col">Place</th><th scope="col">Game</th>{% for criterion in criteria %}<th scope="col">{{ criterion.name }}</th>{% endfor %}<th scope="col">Voters</th><th scope="col">Score</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{% if row.rank %}<span class="pxl-level before:content-['#']">{{ row.rank }}</span>{% else %}<span class="font-sans text-(--pxl-dim)">not rated</span>{% endif %}</td>
+        <td><a class="flex items-center gap-3 no-underline" href="{{ row.entry.get_absolute_url }}"><span class="block w-10 shrink-0">{% cover row.entry %}</span>
+            <span><span class="underline">{{ row.entry.title }}</span><br><span class="font-sans text-sm text-(--pxl-dim)">by {{ row.entry.author.username }}</span>
+            {% for name in row.best_in %}<span class="pxl-badge pxl-accent-emerald-300 text-black">Best {{ name }}</span>{% endfor %}</span></a></td>
+        {% for criterion in criteria %}{% with score=row.scores|get:criterion.pk %}<td>{% if score %}{{ score.adjusted|floatformat:2 }}{% else %}-{% endif %}</td>{% endwith %}{% endfor %}
+        <td>{{ row.voters }}</td>
+        <td>{% if row.overall %}{{ row.overall|floatformat:2 }}{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="max-w-3xl text-sm text-(--pxl-dim)">Scores are averages from 1 to 5, pulled towards the jam's average when a game has few ratings, so that three kind friends do not beat thirty honest strangers.
+    The plain averages are on each game's page.</p>
+</section>
+
+{% else %}
+<section aria-labelledby="entries" class="flex flex-col gap-4">
+  <h2 id="entries" class="pxl-font text-(--pxl-accent)">{{ jam.entry_count }} game{{ jam.entry_count|pluralize }}{% if phase == "voting" %}: the ones that need ratings first{% endif %}</h2>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {% for entry in entries %}
+    <article class="pxl-card flex flex-col gap-2">
+      <a href="{{ entry.get_absolute_url }}" aria-hidden="true" tabindex="-1">{% cover entry %}</a>
+      <h3><a class="pxl-link" href="{{ entry.get_absolute_url }}">{{ entry.title }}</a></h3>
+      <p class="font-sans text-sm">{{ entry.pitch }}</p>
+      <p class="font-sans text-sm text-(--pxl-dim)">by {{ entry.author.username }}{% if entry.pk in rated %} <span class="pxl-badge">Rated</span>{% endif %}</p>
+    </article>
+    {% empty %}
+    <p class="pxl-panel font-sans text-base sm:col-span-2">Nothing handed in yet. Be the first.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

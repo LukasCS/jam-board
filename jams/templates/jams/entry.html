@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load jam %}
+{% block title %}{{ entry.title }} · {{ jam.title }}{% endblock %}
+{% block content %}
+<p><a class="pxl-link" href="{{ jam.get_absolute_url }}">{{ jam.title }}</a></p>
+<section class="grid gap-6 md:grid-cols-[14rem_1fr]">
+  <div class="pxl-avatar h-auto w-full self-start">{% cover entry %}</div>
+  <div class="flex flex-col gap-3">
+    <h1 class="pxl-font text-xl">{{ entry.title }}</h1>
+    <p class="text-lg">{{ entry.pitch }}</p>
+    <p class="text-(--pxl-dim)">by {{ entry.author.username }}{% for mate in entry.teammates.all %}{% if forloop.first %} with {% else %}, {% endif %}{{ mate.username }}{% endfor %}</p>
+    {% if entry.disqualified %}<p class="pxl-toast pxl-accent-rose-400 font-sans text-base" role="note">Disqualified. {{ entry.disqualified_reason }}</p>{% endif %}
+    <p><a class="pxl-btn pxl-face-accent" href="{{ entry.play_url }}" rel="noopener nofollow">Play it</a>
+       {% if is_mine and phase == "running" and not frozen %}<a class="pxl-btn" href="{% url 'entry-edit' jam.slug %}">Change</a>{% endif %}</p>
+    <div class="max-w-2xl">{{ entry.description|linebreaks }}</div>
+  </div>
+</section>
+
+{% if row %}
+<section aria-labelledby="scores" class="flex flex-col gap-3">
+  <h2 id="scores" class="pxl-font text-(--pxl-accent)">{% if row.rank %}Place {{ row.rank }} with {{ row.overall|floatformat:2 }}{% else %}Not rated{% endif %}</h2>
+  {% if row.rank %}
+  <div class="pxl-panel flex max-w-2xl flex-col gap-3">
+    {% for criterion in criteria %}{% with score=row.scores|get:criterion.pk %}{% if score %}
+    <div class="grid grid-cols-[7rem_1fr_auto] items-center gap-3">
+      <span>{{ criterion.name }}</span>
+      <div class="pxl-bar" style="--pxl-val: {{ score.average|percent_of_five }}" role="img" aria-label="{{ criterion.name }}: {{ score.average|floatformat:2 }} of 5"></div>
+      <span class="font-sans text-sm">{{ score.average|floatformat:2 }} from {{ score.n }} · counted as {{ score.adjusted|floatformat:2 }}</span>
+    </div>
+    {% endif %}{% endwith %}{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if not frozen and phase == "voting" %}
+<section aria-labelledby="rate" class="flex flex-col gap-3">
+  <h2 id="rate" class="pxl-font text-(--pxl-accent)">Rate it</h2>
+  {% if can_rate %}
+  <form method="post" action="{% url 'rate' jam.slug entry.pk %}" class="pxl-panel flex max-w-2xl flex-col gap-4">
+    {% csrf_token %}
+    {% for field in rating_form %}
+    <fieldset class="flex flex-wrap items-center gap-4">
+      <legend class="float-left w-28">{{ field.label }}</legend>
+      {% for radio in field %}<label class="flex items-center gap-2">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+    </fieldset>
+    {% endfor %}
+    <p class="font-sans text-sm text-(--pxl-dim)">1 is weak, 5 is excellent. Nobody sees scores before voting closes.</p>
+    <button class="pxl-btn pxl-face-accent self-start">{% if rating_form.already_rated %}Change my rating{% else %}Save my rating{% endif %}</button>
+  </form>
+  {% else %}
+  <p class="pxl-panel max-w-2xl font-sans text-base">{{ why_not }}{% if not user.is_authenticated %} <a class="underline" href="{% url 'login' %}?next={{ entry.get_absolute_url }}">Sign in</a>{% endif %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section aria-labelledby="feedback" class="flex max-w-2xl flex-col gap-3">
+  <h2 id="feedback" class="pxl-font text-(--pxl-accent)">Feedback</h2>
+  {% for comment in entry.comments.all %}
+  <article class="pxl-bubble font-sans text-base"><p class="pxl-font text-(--pxl-accent)">{{ comment.author.username }}</p>{{ comment.text|linebreaks }}</article>
+  {% empty %}
+  <p class="text-(--pxl-dim)">No feedback yet. The first words are the ones a maker remembers.</p>
+  {% endfor %}
+  {% if can_comment and not frozen %}
+  <form method="post" action="{% url 'comment' jam.slug entry.pk %}" class="flex flex-col gap-3">
+    {% csrf_token %}
+    <label for="{{ comment_form.text.id_for_label }}">{{ comment_form.text.label }}</label>
+    {{ comment_form.text }}
+    <button class="pxl-btn self-start">Post feedback</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

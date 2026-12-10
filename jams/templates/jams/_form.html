@@ -1,0 +1,9 @@
+{% if form.non_field_errors %}<div class="pxl-toast pxl-accent-rose-400 font-sans text-base" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}
+<div class="flex flex-col gap-2">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="font-sans text-sm text-(--pxl-dim)" id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="font-sans text-sm text-(--pxl-bad)" role="alert">{{ error }}</p>{% endfor %}
+</div>
+{% endfor %}
