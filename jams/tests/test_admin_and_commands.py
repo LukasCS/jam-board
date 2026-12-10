@@ -85,8 +85,10 @@ class DemoDataAndSnapshot(TestCase):
             self.assertIn("read-only snapshot", home)
             self.assertTrue((out / "static" / "jams" / "jam.css").exists())
             self.assertIn("There is nothing at this address.", (out / "404.html").read_text(encoding="utf-8"))
+            secret = Jam.objects.in_phase(Jam.UPCOMING).get().theme
             for page in pages:
                 html = page.read_text(encoding="utf-8")
+                self.assertNotIn(secret, html, f"{page} tells the theme of the jam that has not started")
                 for needs_a_server in ("<form", "csrfmiddlewaretoken", "/accounts/login", "/signup/", "/submit/"):
                     self.assertNotIn(needs_a_server, html, f"{page}: {needs_a_server}")
         self.assertEqual(self.client.get(reverse("home")).status_code, 200)

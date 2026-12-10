@@ -31,7 +31,7 @@ class Jam(models.Model):
     title = models.CharField(max_length=80)
     slug = models.SlugField(unique=True)
     theme = models.CharField(max_length=80, help_text="Shown to nobody before the jam starts.")
-    description = models.TextField()
+    description = models.TextField(help_text="Public from the moment the jam is created: do not name the theme here.")
     starts_at = models.DateTimeField()
     submissions_close_at = models.DateTimeField()
     voting_closes_at = models.DateTimeField()

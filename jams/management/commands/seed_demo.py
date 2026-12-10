@@ -69,7 +69,8 @@ class Command(BaseCommand):
         for title, theme, (start, close, end), games in JAMS:
             jam = Jam.objects.create(title=title, slug=slugify(title), theme=theme, starts_at=now + timedelta(days=start),
                                      submissions_close_at=now + timedelta(days=close), voting_closes_at=now + timedelta(days=end),
-                                     description=f"Make a game about \"{theme}\" in three days. Alone or as a team, any engine, any size. "
+                                     # The description never names the theme: it is public before the jam starts.
+                                     description="Make a game on the theme in three days. Alone or as a team, any engine, any size. "
                                                  "Then everybody plays and rates the others for a week.")
             criteria = [Criterion.objects.create(jam=jam, name=name, position=position) for position, name in enumerate(CRITERIA)]
             authors = dice.sample(people, len(games))
