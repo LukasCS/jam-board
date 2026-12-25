@@ -10,6 +10,9 @@
   font-display: swap;
 }
 
+/* Notes slide in from the right: on a narrow page that must not make the page scroll sideways. */
+html, body { overflow-x: clip; }
+
 /* The sign-in and sign-up forms come from Django with plain inputs: they get the look of the others. */
 @layer components {
   form input:where([type="text"], [type="password"], [type="email"], [type="url"]):not([class]) {
